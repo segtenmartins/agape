@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crente e Não Trouxa — A Teologia do Ágape</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cor-destaque: #ffffff;
+            --cor-texto: #ffffff;
+            --cor-secundario: #bbbbbb;
+            --fundo: #0d0a04;
+            --fundo-card: rgba(255,255,255,0.05);
+            --borda: rgba(255,255,255,0.18);
+            --transicao: 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--fundo);
+            color: var(--cor-texto);
+            font-family: 'EB Garamond', serif;
+            font-size: clamp(1.15rem, 2.5vw, 1.35rem);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Barra de Progresso */
+        #progressBar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: var(--cor-destaque);
+            width: 0%;
+            z-index: 1001;
+            transition: width 0.1s ease;
+        }
+
+        /* Hero Fullscreen */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .hero-symbol {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .category-line {
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--cor-secundario);
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .hero-sub {
+            font-style: italic;
+            color: var(--cor-secundario);
+            max-width: 600px;
+        }
+
+        .author-name {
+            font-family: 'Cinzel', serif;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            letter-spacing: 0.2rem;
+        }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            font-size: 1.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: scaleY(1); opacity: 1; }
+            40% { transform: scaleY(1.2); opacity: 0.5; }
+            60% { transform: scaleY(1.1); opacity: 0.8; }
+        }
+
+        /* Navegação */
+        #mainNav {
+            position: sticky;
+            top: 0;
+            background: rgba(13, 10, 4, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--borda);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 0 10px;
+        }
+
+        #mainNav::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--cor-secundario);
+            font-family: 'Cinzel', serif;
+            padding: 15px 25px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.3s;
+            font-size: 0.85rem;
+            letter-spacing: 0.1rem;
+        }
+
+        .nav-btn.active {
+            color: var(--cor-destaque);
+            border-bottom: 2px solid var(--cor-destaque);
+        }
+
+        /* Seções */
+        .section {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 100px 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transicao);
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Componentes */
+        .quote-block {
+            border-left: 2px solid var(--cor-destaque);
+            padding: 20px 40px;
+            margin: 40px 0;
+            background: var(--fundo-card);
+            position: relative;
+        }
+
+        .quote-block::before {
+            content: "“";
+            position: absolute;
+            left: 10px;
+            top: -10px;
+            font-size: 4rem;
+            opacity: 0.2;
+        }
+
+        .quote-text {
+            font-style: italic;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .quote-ref {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .card {
+            background: var(--fundo-card);
+            border: 1px solid var(--borda);
+            padding: 30px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--cor-destaque);
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .card-icon { font-size: 2rem; margin-bottom: 15px; display: block; }
+        
+        .card h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .accordion {
+            border: 1px solid var(--borda);
+            margin-bottom: 10px;
+        }
+
+        .acc-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Cinzel', serif;
+            background: var(--fundo-card);
+        }
+
+        .acc-arrow { transition: 0.3s; }
+
+        .acc-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .acc-content-inner { padding: 20px; }
+
+        .steps-list { list-style: none; margin: 40px 0; }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            transform: translateX(-20px);
+            opacity: 0;
+            transition: 0.5s;
+        }
+
+        .step-item.visible {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .step-num {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--cor-destaque);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-right: 20px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+        }
+
+        .implications-list { list-style: none; }
+
+        .imp-item {
+            margin-bottom: 20px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .imp-item::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 12px;
+            width: 8px;
+            height: 8px;
+            background: var(--cor-destaque);
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff;
+        }
+
+        .imp-title {
+            text-transform: uppercase;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.1rem;
+            display: block;
+        }
+
+        .tag-ref {
+            display: inline-block;
+            padding: 4px 12px;
+            border: 1px solid var(--borda);
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            margin: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tag-ref:hover {
+            background: var(--cor-destaque);
+            color: var(--fundo);
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: fixed;
+            background: var(--cor-destaque);
+            color: var(--fundo);
+            padding: 10px;
+            font-size: 0.8rem;
+            z-index: 2000;
+            pointer-events: none;
+            display: none;
+            max-width: 250px;
+            font-family: 'EB Garamond', serif;
+        }
+
+        /* Divisores */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 60px 0;
+            opacity: 0.3;
+        }
+
+        .divider-line {
+            height: 1px;
+            width: 100px;
+            background: var(--cor-destaque);
+        }
+
+        .divider-glyph { margin: 0 20px; font-size: 1.2rem; }
+
+        /* Rodapé */
+        footer {
+            padding: 80px 20px;
+            text-align: center;
+            border-top: 1px solid var(--borda);
+        }
+
+        /* Botão Voltar ao Topo */
+        #backTop {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--cor-destaque);
+            color: var(--fundo);
+            border: none;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        #backTop:hover { transform: scale(1.1); }
+
+        @media (max-width: 768px) {
+            .section { padding: 60px 20px; }
+            .quote-block { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progressBar"></div>
+
+    <section class="hero">
+        <div class="hero-symbol">⚖️</div>
+        <div class="category-line">Teologia e Relacionamento</div>
+        <h1>Crente e Não Trouxa</h1>
+        <p class="hero-sub">“O seu maior erro é achar que todo mundo tem o coração igual ao seu.”</p>
+        <div class="author-name">Análise Teológica • João</div>
+        <div class="scroll-down">↓</div>
+    </section>
+
+    <nav id="mainNav">
+        <button class="nav-btn" onclick="irPara('introducao')">A Tese</button>
+        <button class="nav-btn" onclick="irPara('tipos-amor')">Os 4 Amores</button>
+        <button class="nav-btn" onclick="irPara('mecanica')">Mecânica</button>
+        <button class="nav-btn" onclick="irPara('casamento')">Casamento</button>
+        <button class="nav-btn" onclick="irPara('conclusao')">Conclusão</button>
+    </nav>
+
+    <div class="section" id="introducao" data-nav="A Tese">
+        <h2>A Diferenciação Vital</h2>
+        <p>Muitos cristãos sofrem pois não diferenciam o amor ágape dos demais amores. O sofrimento nasce da expectativa de reciprocidade em camadas onde ela não existe por definição.</p>
+        
+        <div class="quote-block">
+            <p class="quote-text">Eu vos envio como ovelhas no meio de lobos. Sede prudentes como as serpentes e simples como as pombas.</p>
+            <p class="quote-ref">Mateus 10:16</p>
+        </div>
+        <p>Jesus mandou ser simples, não mandou ser bobo. Ser cristão não é ser tapete; é gerir a própria energia e o próprio coração com sabedoria.</p>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-glyph">✠</div><div class="divider-line"></div></div>
+
+    <div class="section" id="tipos-amor" data-nav="Os 4 Amores">
+        <h2>O Quadrante do Afeto</h2>
+        <div class="grid-cards">
+            <div class="card">
+                <span class="card-icon">🏠</span>
+                <h3>Storge</h3>
+                <p>O amor familiar, a base natural dos laços de sangue e pertencimento.</p>
+            </div>
+            <div class="card">
+                <span class="card-icon">🤝</span>
+                <h3>Philia</h3>
+                <p>A amizade e cumplicidade. Exige reciprocidade para se manter vivo.</p>
+            </div>
+            <div class="card">
+                <span class="card-icon">🔥</span>
+                <h3>Eros</h3>
+                <p>O amor romântico e erótico. Sazonal e dependente da paixão.</p>
+            </div>
+            <div class="card">
+                <span class="card-icon">🕊️</span>
+                <h3>Ágape</h3>
+                <p>O amor de serviço e doação. O único que não exige nada em troca.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="mecanica" data-nav="Mecânica">
+        <h2>A Mecânica da Oferta</h2>
+        <p>O amor ágape funciona como um protocolo de conexão inicial em um sistema de relacionamento.</p>
+        
+        <div class="steps-list">
+            <div class="step-item">
+                <div class="step-num">01</div>
+                <div>
+                    <strong class="imp-title">A Oferta Unilateral</strong>
+                    <p>Conforme João 3:16, o Ágape é uma oferta pura. Ele não depende da resposta para ser enviado.</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num 02">02</div>
+                <div>
+                    <strong class="imp-title">A Transição para o Phileo</strong>
+                    <p>Se houver aceitação da oferta, o relacionamento muda de patamar. Em João 15:15, Jesus chama de "amigos" aqueles que aceitaram Sua oferta.</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">03</div>
+                <div>
+                    <strong class="imp-title">O Alicerce Inabalável</strong>
+                    <p>O Ágape sustenta a estrutura quando os outros amores esfriam. Ele é a fundação que permite a manutenção do sistema.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" id="casamento" data-nav="Casamento">
+        <h2>Arquitetura do Matrimônio</h2>
+        <p>O casamento sem Ágape torna-se um sistema instável, pois tenta construir o telhado sem a fundação.</p>
+        
+        <div class="accordion">
+            <div class="acc-header" onclick="toggleAcc(this)">
+                <span>O Papel do Marido (Efésios 5:25)</span>
+                <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-content">
+                <div class="acc-content-inner">
+                    Amar a esposa como Cristo amou a Igreja: morrendo por ela. É uma liderança de sacrifício, não de autoridade arbitrária.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion">
+            <div class="acc-header" onclick="toggleAcc(this)">
+                <span>O Papel da Esposa (Efésios 5:22)</span>
+                <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-content">
+                <div class="acc-content-inner">
+                    A obediência não é sujeição à opressão, mas o reconhecimento de uma direção funcional, permitindo que o sistema opere com clareza.
+                </div>
+            </div>
+        </div>
+
+        <ul class="implications-list" style="margin-top: 40px;">
+            <li class="imp-item">
+                <span class="imp-title">Foco no Outro</span>
+                <p>O objetivo do casamento não é "ser feliz", mas "fazer o outro feliz". Isso quebra o egocentrismo.</p>
+            </li>
+            <li class="imp-item">
+                <span class="imp-title">Independência do "Eu"</span>
+                <p>O Ágape depende exclusivamente de quem o pratica, tornando o indivíduo soberano sobre sua decisão de amar.</p>
+            </li>
+        </ul>
+    </div>
+
+    <div class="section" id="conclusao" data-nav="Conclusão">
+        <h2>O Limite da Prudência</h2>
+        <p>A teologia do Ágape não é um convite ao abuso, mas à gestão sábia dos afetos.</p>
+        
+        <div style="margin: 30px 0;">
+            <span class="tag-ref" onmouseover="showTip(event, 'O amor que serve sem exigir.')">Ágape</span>
+            <span class="tag-ref" onmouseover="showTip(event, 'A cautela necessária contra lobos.')">Prudência</span>
+            <span class="tag-ref" onmouseover="showTip(event, 'A capacidade de escolher os limites.')">Livre-Arbítrio</span>
+            <span class="tag-ref" onmouseover="showTip(event, 'Onde o Ágape se torna amizade.')">Comunhão</span>
+        </div>
+
+        <p>A decisão de amar é sempre <strong>pessoal</strong>. O importante é o esclarecimento: cada um decide se vale a pena sustentar o alicerce ou se é hora de trancar o portão do coração para proteção.</p>
+    </div>
+
+    <footer>
+        <div class="hero-symbol">🕊️</div>
+        <div class="author-name">Análise de João</div>
+        <p style="font-size: 0.8rem; color: var(--cor-secundario); margin-top: 10px;">
+            "Ame a todos, mas confie apenas em quem merece sentar à sua mesa."
+        </p>
+    </footer>
+
+    <button id="backTop" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑</button>
+
+    <div id="tooltip" class="tooltip"></div>
+
+    <script>
+        // Barra de progresso e Botão Voltar ao Topo
+        window.onscroll = function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+
+            const btn = document.getElementById("backTop");
+            if (winScroll > 400) {
+                btn.style.display = "flex";
+            } else {
+                btn.style.display = "none";
+            }
+
+            updateNav();
+        };
+
+        // Navegação irPara personalizada
+        function irPara(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const navH = document.getElementById('mainNav').offsetHeight;
+            const top = el.getBoundingClientRect().top + window.scrollY - navH - 16;
+            window.scrollTo({ top, behavior: 'smooth' });
+        }
+
+        // Destaque de Navegação Ativa
+        function updateNav() {
+            const sections = document.querySelectorAll('.section');
+            const navBtns = document.querySelectorAll('.nav-btn');
+            let current = "";
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const navH = document.getElementById('mainNav').offsetHeight;
+                if (window.scrollY >= sectionTop - navH - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('onclick').includes(current)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Intersection Observer para animações
+        const observerOptions = {
+            threshold: 0.08
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Animar itens de lista sequencialmente
+                    const steps = entry.target.querySelectorAll('.step-item');
+                    steps.forEach((step, index) => {
+                        setTimeout(() => {
+                            step.classList.add('visible');
+                        }, index * 200);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Acordeão
+        function toggleAcc(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('.acc-arrow');
+            
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                arrow.style.transform = "rotate(0deg)";
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+                arrow.style.transform = "rotate(180deg)";
+            }
+        }
+
+        // Tooltip
+        const tip = document.getElementById('tooltip');
+        function showTip(e, text) {
+            tip.innerHTML = text;
+            tip.style.display = 'block';
+            tip.style.left = Math.min(e.clientX + 10, window.innerWidth - 260) + 'px';
+            tip.style.top = (e.clientY + 10) + 'px';
+            
+            e.target.onmouseleave = () => tip.style.display = 'none';
+            e.target.onclick = () => {
+                e.target.style.backgroundColor = '#fff';
+                setTimeout(() => e.target.style.backgroundColor = 'transparent', 100);
+            };
+        }
+    </script>
+</body>
+</html>
